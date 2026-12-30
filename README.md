@@ -1,2 +1,2 @@
 # EssenceBarberStudio.github.io
-Barberia project for appointment and product management.
+ESSENCE Barber Studio project for appointment and product management.

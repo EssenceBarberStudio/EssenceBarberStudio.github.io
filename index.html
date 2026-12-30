@@ -1,25 +1,29 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reserva tu turno</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<title>ESSENCE Barber Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f3f6f8;--card:#fff;--ink:#14263d;--mute:#5b6b7f;--line:#cfd8e2;--red:#b8243a;--on:#fff}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101a29;--card:#19263a;--ink:#eef3f8;--mute:#a7b6c8;--line:#35465f;--red:#e0566a;--on:#101a29}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,sans-serif}
-.pole{height:12px;background:repeating-linear-gradient(135deg,var(--red) 0 14px,var(--card) 14px 28px,#2b5c9e 28px 42px,var(--card) 42px 56px)}
-main{max-width:30rem;margin:auto;padding:1rem}
-h1{font:700 2.6rem/1 'Barlow Condensed',sans-serif;margin:.5rem 0 1rem}
-button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.7rem}
+:root{color-scheme:light;--bg:#f4efe6;--card:#fbf8f2;--ink:#161412;--mute:#6b6256;--line:#cfc2aa;--beige:#e4d9c5}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.55 Jost,'Century Gothic',sans-serif}
+header{background:var(--ink);color:var(--beige);text-align:center;padding:2.2rem 1rem 1.8rem;border-bottom:4px double var(--line)}
+header div{font:400 2.4rem/1 Arial,Helvetica,sans-serif;letter-spacing:.3em;margin-right:-.3em}
+header span{display:block;margin-top:.7rem;font-size:.75rem;letter-spacing:.45em;text-transform:uppercase}
+main{max-width:30rem;margin:auto;padding:1rem 1.2rem 3rem}
+h1,h2{font:500 2rem/1.15 'Cormorant Garamond',Georgia,serif;text-align:center;margin:1rem 0}
+button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:1px;padding:.75rem}
 input{width:100%;box-sizing:border-box;margin:.3rem 0}
 button{cursor:pointer}
-button[aria-pressed=true],.go{background:var(--red);border-color:var(--red);color:var(--on);font-weight:600}
-.pk{display:block;width:100%;text-align:left;margin:.4rem 0}
+button[aria-pressed=true],.go{background:var(--ink);border-color:var(--ink);color:var(--beige)}
+.go{width:100%;text-transform:uppercase;letter-spacing:.2em}
+.pk{display:block;width:100%;text-align:left;margin:.6rem 0;padding:1rem}
+.pk strong{font:600 1.35rem 'Cormorant Garamond',Georgia,serif}
 .slots{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
-small,.mute{color:var(--mute)} [aria-pressed=true] small{color:inherit}
-#lang{float:right} #msg{font-weight:600;color:var(--red)}
+small,.mute{color:var(--mute)} [aria-pressed=true] small{color:var(--line)}
+#lang{display:block;margin-left:auto;background:none;border:0;border-bottom:1px solid var(--line);padding:.2rem;font-size:.85rem}
+#msg{text-align:center;font-weight:400;color:#7a2e24}
 </style></head><body>
-<div class="pole"></div>
+<header><div>ESSENCE</div><span>Barber Studio</span></header>
 <main>
 <button id="lang"></button><h1 id="title"></h1>
 <p id="msg" role="status"></p>
@@ -31,8 +35,8 @@ small,.mute{color:var(--mute)} [aria-pressed=true] small{color:inherit}
 const URL_ = 'https://fudkccjytlgkvmyabicz.supabase.co', KEY = 'sb_publishable_L6rt2wz9o2Hc4zKxt2ZjvA_cBuJZ2Er';
 const db = supabase.createClient(URL_, KEY);
 const T = {
- es:{title:'Reserva tu turno',day:'Elige el día',none:'No hay horas libres ese día.',name:'Tu nombre',phone:'Tu celular',book:'Reservar',consent:'Al reservar autorizas usar tu nombre y celular para gestionar la cita.',have:'¿Ya tienes un código?',find:'Buscar cita',done:'Guarda tu código',confirmed:'Confirmada',pending:'Pendiente de aprobación',cancelled:'Cancelada',move:'Cambiar hora',cancel:'Cancelar cita',sure:'Toca otra vez para cancelar',save:'Guardar nueva hora',back:'Volver',slot:'Esa hora ya no está disponible. Elige otra.',late:'Ya no se puede cambiar. Llama a la barbería.',limit:'Ya tienes 2 citas pendientes con este celular.',data:'Revisa tu nombre y celular.',notfound:'No encontramos una cita activa con ese código.',err:'No se pudo conectar. Intenta de nuevo.',lang:'English'},
- en:{title:'Book your cut',day:'Pick a day',none:'No free times that day.',name:'Your name',phone:'Your mobile',book:'Book',consent:'By booking you allow us to use your name and number to manage the appointment.',have:'Already have a code?',find:'Find booking',done:'Save your code',confirmed:'Confirmed',pending:'Waiting for approval',cancelled:'Cancelled',move:'Change time',cancel:'Cancel booking',sure:'Tap again to cancel',save:'Save new time',back:'Back',slot:'That time is no longer available. Pick another.',late:'It is too late to change it. Please call the shop.',limit:'This number already has 2 upcoming bookings.',data:'Check your name and number.',notfound:'No active booking has that code.',err:'Could not connect. Try again.',lang:'Español'}};
+ es:{title:'Reserva tu cita',day:'Elige el día',none:'No hay horas libres ese día.',name:'Tu nombre',phone:'Tu celular',book:'Reservar',consent:'Al reservar autorizas usar tu nombre y celular para gestionar la cita.',have:'¿Ya tienes un código?',find:'Buscar cita',done:'Guarda tu código',confirmed:'Confirmada',pending:'Pendiente de aprobación',cancelled:'Cancelada',move:'Cambiar hora',cancel:'Cancelar cita',sure:'Toca otra vez para cancelar',save:'Guardar nueva hora',back:'Volver',slot:'Esa hora ya no está disponible. Elige otra.',late:'Ya no se puede cambiar. Llama a la barbería.',limit:'Ya tienes 2 citas pendientes con este celular.',data:'Revisa tu nombre y celular.',notfound:'No encontramos una cita activa con ese código.',err:'No se pudo conectar. Intenta de nuevo.',lang:'English'},
+ en:{title:'Book your appointment',day:'Pick a day',none:'No free times that day.',name:'Your name',phone:'Your mobile',book:'Book',consent:'By booking you allow us to use your name and number to manage the appointment.',have:'Already have a code?',find:'Find booking',done:'Save your code',confirmed:'Confirmed',pending:'Waiting for approval',cancelled:'Cancelled',move:'Change time',cancel:'Cancel booking',sure:'Tap again to cancel',save:'Save new time',back:'Back',slot:'That time is no longer available. Pick another.',late:'It is too late to change it. Please call the shop.',limit:'This number already has 2 upcoming bookings.',data:'Check your name and number.',notfound:'No active booking has that code.',err:'Could not connect. Try again.',lang:'Español'}};
 let lang = navigator.language.startsWith('en') ? 'en' : 'es';
 let packs = [], S = {}, found = null;
 const t = k => T[lang][k];

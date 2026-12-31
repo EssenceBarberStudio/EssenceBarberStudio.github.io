@@ -254,6 +254,16 @@ async function enablePush() {
     msg.textContent = L('Notificaciones activadas.','Notifications on.');
   } catch(e) { msg.textContent = e.message; }
 }
+async function disablePush() {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    const s = await reg?.pushManager.getSubscription();
+    if (!s) return msg.textContent = L('Este dispositivo no tiene notificaciones activas.','Notifications are not on for this device.');
+    await run(db.from('push_subs').delete().eq('endpoint', s.endpoint));
+    await s.unsubscribe();
+    msg.textContent = L('Notificaciones desactivadas en este dispositivo.','Notifications turned off on this device.');
+  } catch(e) { msg.textContent = e.message; }
+}
 function notices() {
   const box = panel(L('Notificaciones','Notifications')), inputs = [];
   const check = (k,es,en) => inputs.push([k, field(box,L(es,en),'checkbox',cfg[k])]);
@@ -266,6 +276,7 @@ function notices() {
   inputs.push(['before_minutes', choose(box,L('Cuánto antes','How long before'),[10,15,30,45,60,120].map(m => [m,m+' min']),cfg.before_minutes)]);
   el(box,'button',L('Guardar','Save'),{className:'go', onclick:async () => { await act(db.from('settings').update(Object.fromEntries(inputs.map(([k,i]) => [k,read(i)]))).eq('id',1)); msg.textContent = L('Guardado.','Saved.'); }});
   el(box,'button',L('Activar en este dispositivo','Turn on for this device'),{onclick:enablePush});
+  el(box,'button',L('Desactivar en este dispositivo','Turn off on this device'),{onclick:disablePush});
   el(box,'button',L('Enviar prueba','Send test'),{onclick:async () => { await run(db.from('outbox').insert({body:'Prueba de ESSENCE'})); msg.textContent = L('Llega en 1 minuto aprox.','Arrives in about 1 minute.'); }});
   const ico = panel(L('Ícono de la app','App icon'));
   el(ico,'img','',{src:document.getElementById('icon').href, width:90, alt:''});

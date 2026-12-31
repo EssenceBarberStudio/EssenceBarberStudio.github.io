@@ -23,7 +23,7 @@ small,.mute{color:var(--mute)} [aria-pressed=true] small{color:var(--line)}
 #lang{display:block;margin-left:auto;background:none;border:0;border-bottom:1px solid var(--line);padding:.2rem;font-size:.85rem}
 #msg{text-align:center;font-weight:400;color:#7a2e24}
 </style></head><body>
-<header><div>ESSENCE</div><span>Barber Studio</span></header>
+<header><img id="logo" alt="" hidden style="width:88px;height:88px;border-radius:50%;margin-bottom:.8rem"><div>ESSENCE</div><span>Barber Studio</span></header>
 <main>
 <button id="lang"></button><h1 id="title"></h1>
 <p id="msg" role="status"></p>
@@ -125,6 +125,7 @@ async function open_(code) {
 }
 
 document.getElementById('lang').onclick = () => { lang = lang==='es' ? 'en' : 'es'; msg.textContent = ''; render(); };
+db.rpc('public_logo').then(({data}) => { if (data) { const i = document.getElementById('logo'); i.src = data; i.hidden = false; } });
 (async () => {
   render();
   const {data, error} = await db.from('packages').select('*').eq('active', true).order('price');

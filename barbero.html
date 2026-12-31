@@ -20,7 +20,7 @@ section button{margin:.2rem .2rem 0 0}
 #msg{color:#7a2e24;text-align:center}
 summary{cursor:pointer;padding:.7rem;margin-top:.5rem;border:1px solid #cfc2aa;background:#e4d9c5}
 </style></head><body>
-<header>ESSENCE</header>
+<header><img id="logo" alt="" hidden style="width:40px;height:40px;border-radius:50%;vertical-align:middle;margin-right:.6rem">ESSENCE</header>
 <main><p id="msg" role="status"></p><div id="app"></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -236,8 +236,10 @@ async function daysOff() {
   rows.forEach(r => { const s = el(app,'section'); el(s,'div',`${r.from_day} → ${r.to_day} ${r.reason || ''}`); twice(s,L('Borrar','Delete'),() => act(db.from('days_off').delete().eq('id',r.id))); });
 }
 
-function setIcon() {
-  let url = cfg.icon;
+async function setIcon() {
+  const {data} = await db.rpc('public_logo');
+  const logo = document.getElementById('logo'); logo.hidden = !data; if (data) logo.src = data;
+  let url = data;
   if (!url) { const c = Object.assign(document.createElement('canvas'),{width:180,height:180}), g = c.getContext('2d');
     g.fillStyle='#161412'; g.fillRect(0,0,180,180); g.fillStyle='#e4d9c5'; g.font='100px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('E',90,96); url = c.toDataURL(); }
   document.getElementById('icon').href = url;
@@ -319,6 +321,7 @@ const pages = {
 async function render() {
   const {data:{session}} = await db.auth.getSession();
   app.textContent = '';
+  await setIcon();
   if (!session) {
     const email = field(app,'Email','email'), pass = field(app,L('Contraseña','Password'),'password');
     el(app,'button',L('Entrar','Sign in'),{className:'go', onclick:() => act(db.auth.signInWithPassword({email:email.value, password:pass.value}))});
@@ -330,7 +333,6 @@ async function render() {
   el(nav,'button',L('English','Español'),{onclick:() => { lang = L('en','es'); localStorage.setItem('lang',lang); render(); }});
   el(nav,'button',L('Salir','Sign out'),{onclick:() => act(db.auth.signOut())});
   cfg = await run(db.from('settings').select('*').single());
-  setIcon();
   await pages[tab][2]();
 }
 render();

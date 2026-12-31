@@ -35,10 +35,11 @@ small,.mute{color:var(--mute)} [aria-pressed=true] small{color:var(--line)}
 const URL_ = 'https://fudkccjytlgkvmyabicz.supabase.co', KEY = 'sb_publishable_L6rt2wz9o2Hc4zKxt2ZjvA_cBuJZ2Er';
 const db = supabase.createClient(URL_, KEY);
 const T = {
- es:{title:'Reserva tu cita',day:'Elige el día',none:'No hay horas libres ese día.',name:'Tu nombre',phone:'Tu celular',book:'Reservar',consent:'Al reservar autorizas usar tu nombre y celular para gestionar la cita.',have:'¿Ya tienes un código?',find:'Buscar cita',done:'Guarda tu código',confirmed:'Confirmada',pending:'Pendiente de aprobación',cancelled:'Cancelada',move:'Cambiar hora',cancel:'Cancelar cita',sure:'Toca otra vez para cancelar',save:'Guardar nueva hora',back:'Volver',slot:'Esa hora ya no está disponible. Elige otra.',late:'Ya no se puede cambiar. Llama a la barbería.',limit:'Ya tienes 2 citas pendientes con este celular.',data:'Revisa tu nombre y celular.',notfound:'No encontramos una cita activa con ese código.',err:'No se pudo conectar. Intenta de nuevo.',lang:'English'},
- en:{title:'Book your appointment',day:'Pick a day',none:'No free times that day.',name:'Your name',phone:'Your mobile',book:'Book',consent:'By booking you allow us to use your name and number to manage the appointment.',have:'Already have a code?',find:'Find booking',done:'Save your code',confirmed:'Confirmed',pending:'Waiting for approval',cancelled:'Cancelled',move:'Change time',cancel:'Cancel booking',sure:'Tap again to cancel',save:'Save new time',back:'Back',slot:'That time is no longer available. Pick another.',late:'It is too late to change it. Please call the shop.',limit:'This number already has 2 upcoming bookings.',data:'Check your name and number.',notfound:'No active booking has that code.',err:'Could not connect. Try again.',lang:'Español'}};
+ es:{title:'Reserva tu cita',day:'Elige el día',none:'No hay horas libres ese día.',name:'Nombre y apellido',notme:'¿No eres tú? Borrar datos',phone:'Tu celular',book:'Reservar',consent:'Al reservar autorizas usar tu nombre y celular para gestionar la cita.',have:'¿Ya tienes un código?',find:'Buscar cita',done:'Guarda tu código',confirmed:'Confirmada',pending:'Pendiente de aprobación',cancelled:'Cancelada',move:'Cambiar hora',cancel:'Cancelar cita',sure:'Toca otra vez para cancelar',save:'Guardar nueva hora',back:'Volver',slot:'Esa hora ya no está disponible. Elige otra.',late:'Ya no se puede cambiar. Llama a la barbería.',limit:'Este celular ya alcanzó el máximo de citas pendientes.',data:'Escribe nombre, apellido y un celular válido.',notfound:'No encontramos una cita activa con ese código.',err:'No se pudo conectar. Intenta de nuevo.',lang:'English'},
+ en:{title:'Book your appointment',day:'Pick a day',none:'No free times that day.',name:'First and last name',notme:'Not you? Clear details',phone:'Your mobile',book:'Book',consent:'By booking you allow us to use your name and number to manage the appointment.',have:'Already have a code?',find:'Find booking',done:'Save your code',confirmed:'Confirmed',pending:'Waiting for approval',cancelled:'Cancelled',move:'Change time',cancel:'Cancel booking',sure:'Tap again to cancel',save:'Save new time',back:'Back',slot:'That time is no longer available. Pick another.',late:'It is too late to change it. Please call the shop.',limit:'This number has reached the maximum of upcoming bookings.',data:'Enter first name, last name and a valid number.',notfound:'No active booking has that code.',err:'Could not connect. Try again.',lang:'Español'}};
 let lang = navigator.language.startsWith('en') ? 'en' : 'es';
 let packs = [], S = {}, found = null;
+const saved = () => { try { return JSON.parse(localStorage.getItem('cliente')) || {}; } catch { return {}; } };
 const t = k => T[lang][k];
 const app = document.getElementById('app'), msg = document.getElementById('msg');
 function el(tag, text, props={}) { const e = Object.assign(document.createElement(tag), props); if (text) e.textContent = text; app.append(e); return e; }
@@ -64,12 +65,17 @@ function create() {
     b.append(n, document.createElement('br'), d);
   });
   if (S.pack) picker(S.pack, () => {
+    S.name ??= saved().name; S.phone ??= saved().phone;
     const name = el('input','',{placeholder:t('name'), value:S.name||'', oninput:e => S.name = e.target.value});
     const phone = el('input','',{placeholder:t('phone'), type:'tel', value:S.phone||'', oninput:e => S.phone = e.target.value});
+    if (saved().name) el('button', t('notme'), {onclick:() => { try { localStorage.removeItem('cliente'); } catch {} S.name = S.phone = ''; render(); }});
     el('p', t('consent'), {className:'mute'});
     el('button', t('book'), {className:'go', onclick: async ev => {
       ev.target.disabled = true;
-      try { const code = await rpc('book', {p_package:S.pack, p_start:S.start, p_name:name.value, p_phone:phone.value.trim()});
+      const who = {name:name.value.trim().replace(/\s+/g,' '), phone:phone.value.replace(/[\s()-]/g,'')};
+      try { if (!who.name.includes(' ')) throw new Error('data');
+        const code = await rpc('book', {p_package:S.pack, p_start:S.start, p_name:who.name, p_phone:who.phone});
+        try { localStorage.setItem('cliente', JSON.stringify(who)); } catch {}
         S = {}; await open_(code); msg.textContent = `${t('done')}: ${code}`;
       } catch(e) { fail(e); ev.target.disabled = false; }
     }});

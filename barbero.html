@@ -101,6 +101,23 @@ async function clientsPage() {
     el(app,'h2',chosen.client_name || chosen.phone);
     el(app,'p',chosen.phone || L('Sin teléfono','No phone'));
     wa(app, {client_name:chosen.client_name, phone:chosen.phone}, 'msg_hello');
+    if (all.length>1) {
+      const merge = panel(L('Unir con otro cliente','Merge with another client'));
+      const label = c => `${c.client_name || '—'} · ${c.phone || L('sin teléfono','no phone')} (${c.list.length})`;
+      const pick = choose(merge,L('Cliente que se conserva','Client to keep'),[['','—'],...all.filter(c => c!==chosen).map(c => [c.key,label(c)])]);
+      const out = el(merge,'div');
+      pick.onchange = () => {
+        out.textContent = '';
+        const keep = all.find(c => c.key===pick.value); if (!keep) return;
+        el(out,'p',`${L('Se unirá','This will merge')}: ${label(chosen)}`);
+        el(out,'p',`${L('Se conserva','Keeping')}: ${label(keep)}`);
+        el(out,'p',L('No se puede deshacer.','This cannot be undone.'));
+        twice(out, L('Unir','Merge'), async () => {
+          await run(db.from('appointments').update({client_name:keep.client_name, phone:keep.phone || null}).in('id',chosen.list.map(a => a.id)));
+          client = keep.key; msg.textContent = L('Clientes unidos.','Clients merged.'); render();
+        });
+      };
+    }
     const today = new Date(), week = {from:dayOf(today), to:dayOf(new Date(+today+7*864e5))};
     const box = panel(L('Filtros','Filters'));
     const from = field(box,L('Desde','From'),'date',week.from), to = field(box,L('Hasta','To'),'date',week.to);
